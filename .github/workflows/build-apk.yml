@@ -10,10 +10,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Download source archive
+        run: |
+          curl -fsSL "https://github.com/${{ github.repository }}/archive/refs/heads/main.tar.gz" -o repo.tar.gz
+          mkdir -p src_repo
+          tar -xzf repo.tar.gz -C src_repo --strip-components=1
+          cp -r src_repo/. .
+          rm -rf src_repo repo.tar.gz
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
