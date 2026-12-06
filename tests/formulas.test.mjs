@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {biomassKg,survivalPercent,sgrPercentPerDay,apparentFcr,dailyFeedKg,unionizedAmmoniaNitrogen,operatingProfit} from '../src/core/formulas.mjs';
+test('biomass converts grams to kilograms',()=>assert.equal(biomassKg(1000,50),50));
+test('survival percent',()=>assert.equal(survivalPercent(1000,900),90));
+test('SGR uses natural logarithms',()=>assert.ok(Math.abs(sgrPercentPerDay(10,20,10)-6.9314718)<1e-6));
+test('apparent FCR',()=>assert.equal(apparentFcr(120,100),1.2));
+test('daily feed',()=>assert.equal(dailyFeedKg(500,3),15));
+test('unionized ammonia is lower at lower pH',()=>assert.ok(unionizedAmmoniaNitrogen(1,28,7).nh3NitrogenMgL < unionizedAmmoniaNitrogen(1,28,9).nh3NitrogenMgL));
+test('profit and margin',()=>assert.deepEqual(operatingProfit(100,[20,30]),{totalCost:50,operatingProfit:50,marginPercent:50}));
+test('rejects invalid denominator',()=>assert.throws(()=>apparentFcr(10,0),RangeError));

@@ -1,0 +1,14 @@
+/** Pure, unit-explicit aquaculture calculations. These are arithmetic utilities,
+ * not species-specific husbandry recommendations. Inputs must be measured data. */
+const finite = (v, name) => { if (!Number.isFinite(v)) throw new TypeError(`${name} must be finite`); return v; };
+const positive = (v, name, allowZero=false) => { finite(v,name); if (allowZero ? v < 0 : v <= 0) throw new RangeError(`${name} out of range`); return v; };
+export function biomassKg(count, meanWeightG) { positive(count,'count',true); positive(meanWeightG,'meanWeightG',true); return count*meanWeightG/1000; }
+export function survivalPercent(initialCount, liveCount) { positive(initialCount,'initialCount'); positive(liveCount,'liveCount',true); if(liveCount>initialCount) throw new RangeError('liveCount cannot exceed initialCount'); return liveCount/initialCount*100; }
+export function sgrPercentPerDay(initialWeightG, finalWeightG, days) { positive(initialWeightG,'initialWeightG'); positive(finalWeightG,'finalWeightG'); positive(days,'days'); return (Math.log(finalWeightG)-Math.log(initialWeightG))/days*100; }
+/** Apparent FCR = feed offered/recorded biomass gain. Must be labelled apparent if uneaten feed or mortality corrections are unavailable. */
+export function apparentFcr(feedKg, biomassGainKg) { positive(feedKg,'feedKg',true); positive(biomassGainKg,'biomassGainKg'); return feedKg/biomassGainKg; }
+export function dailyFeedKg(biomassKgValue, rationPercent) { positive(biomassKgValue,'biomassKg',true); positive(rationPercent,'rationPercent',true); if(rationPercent>100) throw new RangeError('rationPercent cannot exceed 100'); return biomassKgValue*rationPercent/100; }
+/** Freshwater Emerson-style NH3 fraction; TAN and result use the same nitrogen basis (e.g. mg/L as N). */
+export function unionizedAmmoniaNitrogen(tanMgL, temperatureC, pH) { positive(tanMgL,'tanMgL',true); finite(temperatureC,'temperatureC'); finite(pH,'pH'); if(temperatureC < 0 || temperatureC > 50) throw new RangeError('temperatureC outside validated freshwater equation range (0–50 C)'); if(pH<0 || pH>14) throw new RangeError('pH must be 0–14'); const pKa=0.09018+2729.92/(temperatureC+273.15); const fraction=1/(1+10**(pKa-pH)); return {fraction, nh3NitrogenMgL:tanMgL*fraction, basis:'mg/L as N', model:'freshwater Emerson-style approximation; salinity correction not included'}; }
+export function grossRevenue(quantityKg, pricePerKg) { positive(quantityKg,'quantityKg',true); positive(pricePerKg,'pricePerKg',true); return quantityKg*pricePerKg; }
+export function operatingProfit(revenue, costs) { positive(revenue,'revenue',true); if(!Array.isArray(costs)) throw new TypeError('costs must be an array'); const total=costs.reduce((s,c)=>s+positive(c,'cost',true),0); return {totalCost:total, operatingProfit:revenue-total, marginPercent:revenue===0?null:(revenue-total)/revenue*100}; }

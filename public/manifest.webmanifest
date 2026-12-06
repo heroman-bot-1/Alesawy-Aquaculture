@@ -1,0 +1,13 @@
+{
+  "name": "Alesawy Aquaculture",
+  "short_name": "Alesawy Aqua",
+  "description": "منصة تشغيل وإدارة الاستزراع المائي",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#091b22",
+  "theme_color": "#102b35",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [],
+  "version": "0.12.0"
+}
