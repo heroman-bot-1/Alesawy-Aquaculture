@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies and build web app
         run: |
           npm install --no-audit --no-fund
-          npm run build
+          npx vite build
 
       - name: Setup Capacitor Android
         run: |
