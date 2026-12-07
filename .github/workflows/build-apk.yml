@@ -36,6 +36,14 @@ jobs:
 
       - name: Setup Capacitor Android
         run: |
+          rm -f capacitor.config.ts
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.alesawy.aquaculture",
+            "appName": "Alesawy Aquaculture",
+            "webDir": "dist"
+          }
+          EOF
           npx cap add android || true
           npx cap sync android
 
